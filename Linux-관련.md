@@ -39,3 +39,32 @@ vi 설정 ---> vi ~/.vimrc
 * -r : 서브 디렉토리의 파일까지 모두 출력
 * -v : 문자열이 포함되어 잇지 않은 라인 출력 
 * 사용예--> grep -n '이름' * / 현재 위치에서 이름과 일치하는 행의 번호 출력
+
+***
+## Tmux 관련
+1. tmux session 생성 : tmux new -s "세션 이름"
+
+2. tmux session 닫기 : Ctrl + a + d
+
+3. bash 생성 : Ctrl + a + c
+
+4. bash 삭제 : Ctrl + d
+
+5. tmux session 재접속
+
+>tmux ls (list보기) -> tmux att -t "세션 이름" (접속)
+
+6. 분할 관련 명령어 모음
+
+세로 : Ctrl + A + v
+가로 : Ctrl + A + s
+분할된 상태에서 하나로 합쳐 보이기 : Ctrl + a + z
+원상태로 복구 : Ctrl + a + z
+분할된 화면 닫기 : Ctrl + d
+커서 분할된 화면으로 이동 : Ctrl + a (방향키)
+간격 조절 (Ctrl+a) 누르고 alt + (방향키)
+현재 분할된 화면을 균등 분할로 바꾸기 : Ctrl + a + <space bar>
+bash쉘이 10번 이상일때 : Ctrl + a + w
+
+7. 화면 지우기 : Ctrl + l
+8. 세션 죽이기 : tmux kill-session -t mkkim
