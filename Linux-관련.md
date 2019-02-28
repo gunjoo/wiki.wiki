@@ -1,6 +1,7 @@
 ## 리눅스 단축키
 
-*** 
+***
+
 * 비밀번호 변경 : (루트로변경후) passwd id
 * history -w commandex.txt // 지정된 파일에 모두 저장
 * tar.gz 압축 풀기 --> tar -xvzf xxx.tar.gz / tar 압축풀기 ---> tar -xvf xxx.tar
