@@ -1,0 +1,8 @@
+=<span style="color: blue;">[DBMS] oracle error(21561) (2016.05.04)</span>=
+ '''ora-21561 '''
+ db 연결시 ora-21561 이라는 에러코드가 발생되면 hostname을 확인해봐야한다..
+ vi /etc/hosts 파일을 열어 
+ 127.0.0.1 localhost '''king'''  이부분(king)에 자기 서버의 이름을 넣어주면 해결
+ 추가적으로 /etc/hosts 파일권한 확인 필요(600 일시 안됨)
+
+ 추가적으로 /etc/resolv.conf 에 설정값도 확인해야함!
