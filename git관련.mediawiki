@@ -1,0 +1,124 @@
+=<span> Git 시작<span>=
+#git 기본 환경 확인
+#:/opt/hts/netcruz/.git/config 내의 원격지 주소 확인
+# 계정 설정하기
+#* git 설정확인
+#: git config -global --list
+#* 계정 설정
+#: git config --global user.email 이메일
+#: git config --global user.name "이름"
+#* 원격지 설정
+#: 주소 삭제: git remote rm origin
+#: 주소 설정: git remote add origin yobi 주소
+# 소스 가져오기
+#: 소스 당겨오기 전에 /netcruz 폴더로 이동해야한다.
+#: git pull origin develop
+#상태확인
+#:git status = gs
+#충돌된 파일들 해결
+#:git add를 해주든 해결을 한다.
+#:git commit -m 'commit message'
+#소스 올리기
+#:git status 하고 commit을 완료되면, 개발서버에 코드 올린다.
+#:git push origin develop
+
+
+=<span>Git 에러들</span>=
+ push 했을때 Your local changes to 'lib/libc/uuid/uuid_name_lookup.c' would
+ be overwritten by merge.  Aborting.
+ Please, commit your changes or stash them before you can merge.
+* 이럴때는 'gist stash' or 'git add <fil> 하지말고  git checkout HEAD -- <파일명> 해주고 다시 git pull 하면 해결
+
+
+=<span>Git 이해</span>=
+*git은 저장소가 내 local에 존재한다. 물론 원격 저장소도 따로 있다. 
+ 3가지로 구성되어있는대... 작업디렉토리에서 add<파일명> 해야지 stage(index) 준비 영역 역할을 하게 되고 마지막 commit을 해야지 HEAD로 최종 확정본이 된다.
+내 로컬에 commit을 하게 되면 history들이 남게 된다.
+<span>
+ 내 컴퓨터 ---(git add)--> 스테이지 영역 ---(git commit)---> 로컬 저장소 ---(git push)---> 원격저장소(Yobi)
+</span>
+
+*git pull로 소스를 당겨올때는 ( 원격저장소로 내려받기(fetch) + 내려받은 데이터 병합(merge) ) 동시에 일어나는것
+*기본 원격 저장소 = origin
+
+
+===<span> 워킹 디렉토리 </span>===
+#Tracked(관리대상)
+#UnTracked(비관리대상)
+#Modified(수정함) - 수정만하고 stage나 커밋하지 않은 상태(작업 디렉토리에 존재)
+#Staged(커밋으로 저장소에 기록함) - 현재 수정한 파일을 곧 커밋할 것이라고 표시한 상태
+#Commited - 파일이 로컬에 안전하게 저장된 상태(git 디렉토리에 존재)
+이 중에 하나의 상태에 파일들이 들어있다.
+
+
+===<span>git status VS git diff </span>===
+ git status : 단순히 파일이 변경됐다는 사실을 확인 가능 (즉 수정했지만, 아직 staged파일이 아닌것? 과 어떤 파일이 staged상태인지 궁금)
+
+ git diff : 어떤 내용이 변경됐다는 사실을 확인 가능 (어떤 라인을 추가했고, 삭제 했는지 궁금)
+<pre>      
+Changes to be committed:
+  (use "git reset HEAD <file>..." to unstage)
+
+    new file:   README
+
+Changes not staged for commit:     //   == Changed but not updated:   같은 의미?? =====> 수정했지만 staged 상태가 아니라는 뜻 
+  (use "git add <file>..." to update what will be committed)
+  (use "git checkout -- <file>..." to discard changes in working directory)
+
+    modified:   benchmarks.rb
+</pre>
+*즉 git diff는 워킹 디렉토리에 있는 것과 staging area에 있는 것을 비교한다.
+
+ git diff --cached : 저장소에 commit 한 것과 staging area에 있는 것을 비교
+*git diff명령은 마지막으로 커밋한 후에 수정한 것들 전부를 보여주지 않는다.!!!!!!!!즉 Unstaged 상태인 것들만 보여준다!!!
+
+
+
+===<span>변경사항 커밋하기</span>===
+ unstaged 상태인 파일은 커밋되지 않는다.
+따라서 git add 된 파일들만 커밋된다.
+
+=<span>GIt 명령어 </span>=
+* git remote : 현재 Project에 등록된 리모트 저장소 확인
+** -v : 단축이름과 URL 확인이 가능
+*git add
+**파일들을 새로 추적할수가 있다. 즉 Tracked 디렉토리로 가게되는것
+**git add 하고 git status를 하게되면 파일이 Tracked 상태이면서 커밋에 추가될 Staged(change to be commited 상태가 된다)
+*git commit -m '커밋메시지'
+**스테이지 영역에 올라가 있는 파일들을 커밋한다.
+* git checkout 파일 
+** stage영역에서 작업 디렉토리로 복사
+*git remote show origin : 자세하게 확인
+*git commit : 하고 올릴 메시지를 맨 위에 써준다.
+*git log -1 : 최근에 한일을 볼수있다.
+*git log -p -1 : 이 옵션은 직접 diff를 실행한 것과 같은 결과를 출력하기 때문에 동료가 무엇을 커밋했는지 리뷰하고 빨리 조회하는데 유용하다. 
+* git commit -C HEAD -a --amend : 지정한 커밋의 로그메시지를 다시 사용하여 기존커밋을 수정합니다 -c를 사용하면 기존메시지를 수정할수 있는 편집기 실행 
+* git checkout --파일명 : 아직 스테이징이나 커밋을 하지 않은 파일의 변경내용을 취소하고 이전 커밋상태로 돌린다.
+* git reflog : HEAD의 이동 이력을 보고싶을때
+===<span>히스토리 명령어</span>===
+*git log -1 : 최근에 한일 1개를 볼수있다.
+*git log -p -1 : 이 옵션은 직접 diff를 실행한 것과 같은 결과를 출력하기 때문에 동료가 무엇을 커밋했는지 리뷰하고 빨리 조회하는데 유용하다. 
+*git log -10 --state : --state 옵션은 어떤 파일이 수정됬는지, 얼마나 많은 파일이 변경되었는대, 얼마나 많은 라인이 추가 삭제 했는지 맨 자미가에 요약 정보를 표현
+===<span>되돌리기 명령어</span>===
+ 개벽파일 원복
+*git checkout -- <파일> : 워킹트리의 수정된 파일을 index에 있는 것으로 원복
+*git checkout HEAD -- <파일명> : 워킹트리의 수정된 파일을 HEAD에 있는 것으로 원복
+*git checkout FETCH_HEAD -- <파일명> : 워킹트리의 수정된 파일의 내용을 FETCH_HEAD에 있는 것으로 원복? merge?
+  Commit 취소
+*git reset HEAD^ : 최종 커밋을 취소, 워킹트리는 보존됨 (커밋은 했으나, PUSH 하지 않은 경우 유용)
+*git reset --hard HEAD~2 : 마지막 2개의 커밋을 취소. index 및 워킹트리 모두 원복됨.
+*git reset --hard ORIG_HEAD : 머지한 것을 이미 커밋했을 때,  그 커밋을 취소. (잘못된 머지를 이미 커밋한 경우 유용)
+*git revert HEAD : HEAD에서 변경한 내역을 취소하는 새로운 커밋 발행(undo commit). (커밋을 이미 push 해버린 경우 유용)
+ 워킹트리 전체 원복
+*git reset --hard HEAD : 워킹트리 전체를 마지막 커밋 상태로 되돌림. 마지막 커밋이후의 워킹트리와 index의 수정사항 모두 사라짐(변경을 커밋하지 않았다면 유용)
+*git checkout HEAD . : ??? 워킹트리의 모든 수정된 파일의 내용을 HEAD로 원복.
+*git checkout -f : 변경된 파일들을 HEAD로 모두 원복(아직 커밋하지 않은 워킹트리와 index 의 수정사항 모두 사라짐. 신규추가 파일 제외)
+ git commit --amend
+* 이 명령어는 Stage Area를 사용하여 커밋한다. 즉!  완료한 커밋을 수정할때 / 너무 일찍 커밋했거나 어떤 파일을 빼먹었을때, 커밋 메시지 수정
+ git reset HEAD <file>
+*이 명령어는 두개 파일을 수정하고 따로 커밋할려고 했을때 실수로 git add 했을떄 사용한다.
+
+===<span>환경설정</span>===
+* git config --global --list : 현재 설정정보 조회 
+* git config --global user.name "사용자명"
+* git config --global user.email "이메일 주소"
