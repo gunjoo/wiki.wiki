@@ -37,4 +37,103 @@
 ** . 앞에(-,_,.이 0~1번, 그 뒤에는 숫자,영문자)이 한번 또는 여러번
 *[a-zA-Z]{2,3}$
 ** .뒤 마지막 문자열은 영문자가 2~3개
-[
+
+ * 0회이상 반복
+ + 1회 시아 반복
+ ? 0회 or 1회
+ {m} m회 반복
+ {m,n} m회부터 n회 까지 반복
+
+ . 줄바꿈을 제외한 모든 문자매칭
+ | or 의 의미
+
+ \d 모든숫자와 매칭  == [0-9]
+ \D 숫자가 아닌 문자와 매칭 == [^0-9]
+ \s 화이스 스페이스와 매칭
+ \w 숫자와 문자와 매칭 == [a-zA-Z0-09_]
+
+ *? *와 같으나 문자열을 최소로 매칭
+ +? +와 같으나 문자열을 최소로 매칭
+
+ ex)
+ import re
+ p = re.compile('.*hello.*')
+ '''search''' (string의 전체에 대해서 pattern이 존재하는지 검사하여 MatchObject 인스턴스를 반환)
+ p.search('good hello world') -> True
+ '''match''' (string의 시작부분부터 pattern이 존재하는지 검사하여 MatchObject 인스턴스를 반환)
+ p.match('good hello world') -> True
+ '''groups()''' (매칭된 결과를 튜플형태로 반환)
+ p1 = re.compile('(.*)\shello\s(.*)')
+ p1.match('good hello world').groups() -> ('good', 'world')
+ 
+ '''finidall''' (string에서 pattern을 만족하는 문자열을 리스트로 반환)
+ '''중요''' findall 쓸경우 마지막 데이터가 온전하지 않을수있음!!!!!!
+ p = re.compile('\d{6}-\d{7}')
+ p.findall('hello 123456-1234567 user') -> ['123456-1234567']
+ re.compile(r'(?:\w+\=[^=]+ )').findall('[fw4_deny] [147.6.80.227] duration=0 machine_name=KT_Master fw_rule_id=0')
+ ['duration=0 ', 'machine_name=KT_Master ']
+ re.compile(r'(?:\w+\=[^=]+ )').findall('[fw4_deny] [147.6.80.227] duration=0 machine_name=KT_Master fw_rule_id=0 ')
+ ['duration=0 ', 'machine_name=KT_Master ', 'fw_rule_id=0 ']
+
+ '''sub''' (string에서pattern과 일치하는부분을 replace하여 문자열로 반환)
+ re.sub('-','--','123-4567') -> '123--4567'
+ 
+ '''re.I (대소문자 구분안함)'''
+ p = re.compile('apple', re.I)
+ p.findall('fruits apple or Apple') -> ['apple', 'Apple']
+
+ '''| or 정규식'''
+ p = re.compile('apple|Apple')
+ p.search('fruit apple') -> True
+ p.search('fruit Apple') -> True
+ p.match('fruit Apple') -> False # match는 string의 시작부터 매칭을하기때문
+ p.match('fruit apple') -> False # match는 string의 시작부터 매칭을하기때문
+ p = re.compile('.*apple|Apple')
+ p.match('fruit apple') -> True #  apple 앞에 .*이 있기에 매칭됨
+ p.match('fruit Apple') -> False # | 조건으로 Apple는 매칭되지 않음
+ p = re.compile('.*(apple|Apple)')
+ p.match('fruit apple') -> True # |조건은 ()그룹지어서 매칭됨
+ p.match('fruit Apple') -> True # |조건은 ()그룹지어서 매칭됨
+
+ '''최소매칭 예제'''
+ p = re.compile('(.+'''?'''):\s.*')
+ row = """'penta-np syslogmd: INTRUSION DETECTION TIME : 15/3/5 17:48:58"""
+ p.match(row).groups() -> ('penta-np syslogmd',)
+
+ re.compile('(.*)\s(.*?)\|(.*?)\|(.*)').match('192.168.240.232 DETECT|2016-08-29|aaa|bbb').groups()
+ ('192.168.240.232', 'DETECT', '2016-08-29', 'aaa|bbb')
+
+ msg = 'signature="3702" subSigid="0" description="sa- no password>" sig_version="S24"'
+ p = re.compile(r'\w+=".+?"')
+ p = re.compile(r'\w+=".+?"', re.DOTALL|re.M) 줄바꿈 문자열도 가능
+ p.findall(msg1)
+ ['signature="3702"', 'subSigid="0"', 'description="sa- no password>"', 'sig_version="S24"']
+
+ '''groups(), groupdict() 예제 및 활용법'''
+ ''예제''
+ re.compile('(?P<log_type>.+?):\s(?P<host_name>\w+)\s.*').match('penta-np syslogmd: INTRUSION DETECT').'''groups()'''
+ ('penta-np syslogmd', 'INTRUSION')
+ re.compile('(?P<log_type>.+?):\s(?P<host_name>\w+)\s.*').match('penta-np syslogmd: INTRUSION DETECT').'''groupdict()'''
+ {'host_name': 'INTRUSION', 'log_type': 'penta-np syslogmd'}
+ log = {'_date':1456275701}
+ ''활용법'' '''?P<xxx>'''
+ p = re.compile('(?P<log_type>.+?):\s(?P<host_name>\w+)\s.*')
+ row = 'penta-np syslogmd: INTRUSION DETECTION TIME : 15/3/5 17:48:58 SOURCE IP'
+ r = p.match(row).groupdict()
+ r 결과
+ {'host_name': 'INTRUSION', 'log_type': 'penta-np syslogmd'}
+ log.update(r)
+ log 데이터값
+ {'_date': 1456275701, 'host_name': 'INTRUSION', 'log_type': 'penta-np syslogmd'}
+
+ '''주민번호 정규식'''
+ p = re.compile(r'(\d{2}[0-1]{1}\d{1}[0-3]{1}\d{1}-?[1-4]{1}\d{6})', re.S).findall
+ ex) p('008203101070219008905151070219') --> ['8203101070219', '8905151070219']
+ '''주민등록번호 검증 함수'''
+ def verify_rrno(rrno):
+     local_sum = sum
+     local_int = int
+     rrno = [local_int(x) for x in rrno if x.isdigit()]
+     _sum = local_sum(i*j for i, j in zip((2,3,4,5,6,7,8,9,2,3,4,5), rrno[:-1]))
+     return ((11 - (_sum % 11)) % 10) == rrno[12]
+
